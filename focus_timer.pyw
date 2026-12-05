@@ -162,6 +162,7 @@ KEY = "#010203"  # background colour that -transparentcolor makes invisible
 FG, PAUSED, ALARM, SHADOW, PANEL = "#ffffff", "#8c8c8c", "#ff4545", "#000000", "#202020"
 BTN = dict(bg="#333333", fg="#ffffff", activebackground="#4a4a4a", activeforeground="#ffffff",
            relief="flat", bd=0, padx=4, pady=3, cursor="hand2")
+SHADOW_OFFSETS = [(dx, dy) for dx in (-2, 0, 2) for dy in (-2, 0, 2) if dx or dy]  # 2px outline
 
 
 class FocusTimer:
@@ -190,9 +191,10 @@ class FocusTimer:
         self.canvas = tk.Canvas(root, width=w, height=h, bg=KEY, highlightthickness=0, bd=0)
         self.canvas.pack(fill="x")
         self.panel_bg = self.canvas.create_rectangle(0, 0, w, h, fill=KEY, outline="")
-        self.shadows = [self.canvas.create_text(w // 2 + dx, h // 2 + dy, font=self.font, fill=SHADOW)
-                        for dx in (-2, 0, 2) for dy in (-2, 0, 2) if dx or dy]
-        self.digits = self.canvas.create_text(w // 2, h // 2, font=self.font, fill=FG)
+        self.shadows = [self.canvas.create_text(0, 0, font=self.font, fill=SHADOW) for _ in SHADOW_OFFSETS]
+        self.digits = self.canvas.create_text(0, 0, font=self.font, fill=FG)
+        # The canvas widens when the button panel is shown: keep background + digits centred.
+        self.canvas.bind("<Configure>", self._on_resize)
 
         # Button panel, shown only while unlocked.
         self.controls = tk.Frame(root, bg=PANEL, padx=6, pady=6)
@@ -280,6 +282,13 @@ class FocusTimer:
             self.controls.pack_forget()
         else:
             self.controls.pack(fill="x")
+
+    def _on_resize(self, e):
+        self.canvas.coords(self.panel_bg, 0, 0, e.width, e.height)
+        cx, cy = e.width // 2, e.height // 2
+        for item, (dx, dy) in zip(self.shadows, SHADOW_OFFSETS):
+            self.canvas.coords(item, cx + dx, cy + dy)
+        self.canvas.coords(self.digits, cx, cy)
 
     def _drag_start(self, e):
         self._drag = (e.x_root - self.root.winfo_x(), e.y_root - self.root.winfo_y())

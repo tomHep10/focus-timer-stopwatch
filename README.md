@@ -6,6 +6,12 @@ A small countdown / stopwatch that floats over everything on Windows. You can ma
 
 ![Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-blue) ![Python](https://img.shields.io/badge/python-3.10%2B-blue) ![deps](https://img.shields.io/badge/dependencies-none-brightgreen)
 
+| Unlocked (buttons, draggable) | Locked (click-through, digits only) |
+|---|---|
+| ![Unlocked timer with button panel](docs/unlocked.png) | ![Locked timer showing only the digits](docs/locked.png) |
+
+*Shown over a half-light, half-dark background: the outline keeps the digits readable on both.*
+
 ## Features
 - Always-on-top overlay. Only the digits are visible, with an outline so they're readable on any background.
 - **Countdown** (default 25:00) and **Stopwatch** modes. Each keeps its own time when you switch between them, and both are remembered after you close the app.
